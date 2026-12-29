@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AIパス暗記帳</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#8c1c36">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="AIパス暗記帳">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<meta name="claude:search" content="生成AIパスポート試験（2027年シラバス）向けの非公式の暗記アプリ。用語カードの間隔反復、四択問題、60問の模擬試験、用語検索、自作カードがあり、章ごとに入国スタンプが濃くなる。A Japanese study app with flashcards, spaced repetition, quiz and mock exam, styled as a crimson passport with ink stamps. 単語帳、一問一答。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#160d10);--ink:light-dark(#23151a,#f6eaec);--sub:light-dark(#6d565d,#c0a5ac);--line:light-dark(#e6d8dc,#46303a);--soft:light-dark(#faf3f4,#241519);--band:light-dark(#8c1c36,#6d1429);--red:light-dark(#8c1c36,#ff9aae);--btn:light-dark(#8c1c36,#b52a4a);--gold:#f3cf7a;
+--c1:light-dark(#2b4a9f,#9db5ff);--c2:light-dark(#a02a5c,#ff9cc5);--c3:light-dark(#0b6f6a,#6fd9d1);--c4:light-dark(#b04a00,#ffb27a);--c5:light-dark(#5b3a99,#c9adff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.65 "Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif;overflow-x:clip;padding-bottom:84px}
+h1,h2,h3,p{margin:0}h2{font-size:24px;font-weight:900;line-height:1.3}h3{font-size:17px;font-weight:700}
+.w{max-width:980px;margin:auto;padding-inline:max(16px,4vw)}main.w{padding-block:26px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:46px;padding:8px 18px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);font-weight:700;cursor:pointer}
+button.p{background:var(--btn);border-color:var(--btn);color:#fff}button.t{border-color:transparent;background:none;color:var(--red);padding-inline:8px}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--c1);outline-offset:2px}
+input,select,textarea{width:100%;min-height:46px;padding:9px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);font-size:16px}
+label{display:block;font-weight:700;font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.sp{justify-content:space-between}
+.s{color:var(--sub);font-size:14px}.st{display:grid;gap:18px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}.chip{padding:6px 14px;font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+nav{position:fixed;inset:auto 0 0;z-index:5;display:flex;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0)}
+nav a{flex:1;display:grid;place-items:center;min-height:60px;color:var(--sub);text-decoration:none;font-weight:700;font-size:14px;border-top:4px solid transparent}
+nav a[aria-current]{color:var(--red);border-color:var(--red)}
+@media(min-width:900px){body{padding-bottom:20px}nav{position:sticky;top:0;border:0;border-bottom:1px solid var(--line);justify-content:center}nav a{flex:0 0 120px;min-height:52px;border-top:0;border-bottom:4px solid transparent}}
+</style>
+<nav aria-label="メニュー"><a href="#home">ホーム</a><a href="#study">覚える</a><a href="#quiz">問題</a><a href="#mock">模試</a><a href="#words">用語</a></nav>
+<style>
+.cover{background:var(--band);color:#fff;padding-block:28px}.cover .w{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:end}
+.cover h1{font-size:clamp(30px,6vw,46px);line-height:1.1;font-weight:900;color:var(--gold)}.cover p{margin-top:10px}
+.cover .d{text-align:center;line-height:1.15;font-weight:700}.cover .d b{display:block;font-size:clamp(46px,10vw,76px);line-height:1;font-weight:900}
+.cover button{margin-top:16px;background:var(--gold);border-color:var(--gold);color:#3a0d18;font-size:18px;min-height:54px;padding-inline:26px}
+.stamps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px 14px;background:repeating-radial-gradient(circle at 50% 130%,transparent 0 13px,light-dark(#f6e8eb,#25151a) 13px 14px)}
+.stamps button{grid-column:span 2;border:0;background:none;padding:4px;color:var(--c)}.stamps button:nth-child(n+4){grid-column:span 3}
+.stamps svg{width:100%;max-width:220px;height:auto;display:block;margin:auto}
+@media(max-width:520px){.stamps button{grid-column:span 3!important}.stamps button:last-child{grid-column:2/span 4!important}}
+.plan{display:flex;gap:4px;margin-top:10px}.plan div{padding:10px 12px;background:var(--soft);border-radius:8px;font-size:14px;line-height:1.45}.plan .on{background:var(--btn);color:#fff}.plan b{display:block;font-size:16px}
+@media(max-width:600px){.plan{flex-direction:column}}
+.bar{height:8px;background:var(--line);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--c,var(--btn))}
+.card{display:grid;align-content:center;justify-items:center;text-align:center;gap:14px;width:100%;min-height:300px;padding:28px 20px;border:2px solid var(--c);border-radius:18px;background:var(--soft);font-weight:500}
+.card .big{font-size:clamp(25px,5.6vw,38px);font-weight:900;line-height:1.3}.card .mid{font-size:19px;line-height:1.6;max-width:34em}
+.hook{font-weight:700;color:var(--c)}
+.rate{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.rate button{min-height:62px;padding:6px;line-height:1.3}.rate small{display:block;font-weight:500}
+.opts{display:grid;gap:10px}.opts button{text-align:left;padding:13px 16px;line-height:1.5}.opts button:disabled{opacity:1}
+.opts .sel{border-color:var(--red);background:var(--soft)}.opts .ok{border-color:var(--c3);background:color-mix(in srgb,var(--c3) 14%,var(--bg))}.opts .ng{border-color:var(--c4);background:color-mix(in srgb,var(--c4) 14%,var(--bg))}
+.why{padding:16px;background:var(--soft);border-radius:12px;display:grid;gap:10px}
+.nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:6px}.nums button{padding:0;min-height:44px}.nums .an{background:var(--ink);color:var(--bg)}.nums .fl{border:3px solid var(--c4)}.nums .cu{outline:3px solid var(--c1)}
+.li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:14px 0;border-top:1px solid var(--line)}.li h3{color:var(--c)}
+.pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}.pick button{text-align:left;padding:16px}.pick small{display:block;font-weight:500;color:var(--sub)}
+.big2{font-size:56px;font-weight:900;line-height:1}details summary{cursor:pointer;font-weight:700;min-height:44px;align-content:center}
+a{color:var(--red)}
+</style>
+<div id="app"><header class="cover"><div class="w"><h1>AIパス暗記帳</h1></div></header></div>
+<script>
+// 用語カード。1行 = 用語|意味|覚え方。空行で「まぎらわしい仲間」を区切る（四択の選択肢は同じ仲間から優先して選ぶ）。
+// 用語名からIDを作るため、用語名を変えるとそのカードの学習記録は新規扱いになる。
+const CARD_TEXT = `
+# 1|AIの基本的な仕組み
+AI（人工知能）|人間の知的なふるまいをコンピュータで再現しようとする技術の総称。機械学習や深層学習を含む一番大きな枠|入れ子の一番外側の箱
+ルールベース|人間が「もし〜なら〜する」という条件をあらかじめ書き、その通りに判断させる方式|ルールを書くのは「人」
+機械学習|大量のデータからコンピュータ自身に規則やパターンを見つけさせる方式|ルールを見つけるのは「機械」
+ディープラーニング（深層学習）|多層のネットワークを使い、着目すべき特徴まで自動で抽出する学習手法|層が深い＝ディープ。特徴も自分で探す
+
+# 1|機械学習
+教師あり学習|正解ラベル付きのデータで学び、未知の入力に対する答えを予測する学習方法|答え付きドリルで勉強
+教師なし学習|正解を与えず、データの中に潜む構造やまとまりを見つけさせる学習方法|答えのない山を仲間分け
+強化学習|試行錯誤しながら、得られる報酬の合計が最大になる行動を身につける学習方法|ごほうびで覚える犬のしつけ
+半教師あり学習|少量の正解付きデータと大量の正解なしデータを組み合わせる学習方法|半分だけ先生がいる
+
+分類|「迷惑メールか否か」のように、入力がどのカテゴリに属するかを予測するタスク|答えは「種類」
+回帰|売上や気温のように、連続した数値を予測するタスク|答えは「数値」
+クラスタリング|正解なしで、似たデータ同士を自動的にグループへまとめる手法|クラスター＝房。似た者を房に
+次元削減|情報をなるべく保ったまま、データの項目（変数）の数を減らす手法|100項目を2項目に要約
+
+報酬|強化学習で、行動の良し悪しとして環境から返される点数|1手ごとの「点」
+価値|強化学習で、将来にわたって得られる見込みの点数の合計|目先でなく「先々の合計」
+方策|強化学習で、ある状態のときにどの行動を選ぶかを決める戦略|「こう来たらこう打つ」の作戦帳
+
+教師データ|入力と正解をセットにした、学習のお手本になるデータ|問題と答えのペア
+学習済みモデル|データを使った学習を終え、予測や生成にそのまま使える状態のモデル|勉強が済んだ卒業生
+正解率|全予測のうち、予測が当たっていた割合を示す評価指標|当たり ÷ 全部
+ノーフリーランチ定理|あらゆる問題で常に最高の性能を出す万能の手法は存在しない、という定理|「タダ飯はない」＝万能薬もない
+
+# 1|ニューラルネットワーク
+ニューラルネットワーク|脳の神経細胞のつながりをまねて、入力層・隠れ層・出力層で構成した数理モデル|ニューロン＋網
+入力層|ネットワークで、データを最初に受け取る層|玄関
+隠れ層|ネットワークの中間にあり、特徴の抽出や変換を担う層|外から見えない作業場
+出力層|ネットワークで、最終的な予測結果を出す層|出口の窓口
+
+重み|入力の重要度を表し、学習によって調整される数値|どの意見を重く見るか
+活性化関数|入力の合計を変換し、ネットワークに非線形な表現力を与える関数|次へ信号を送る度合いのスイッチ
+損失関数|予測と正解のズレの大きさを数値で表す関数|損失＝間違いの大きさ
+勾配降下法|誤差が小さくなる方向へ、パラメータを少しずつ動かして最小値を探す手法|霧の山を足元の傾きで下山
+誤差逆伝播法（バックプロパゲーション）|出力側の誤差を入力側へさかのぼって伝え、各重みの修正量を求める手法|ミスの原因を後ろからたどる
+
+過学習（オーバーフィッティング）|訓練データに合わせすぎて、未知のデータでは性能が落ちてしまう状態|過去問の丸暗記で本番は失敗
+汎化|学習に使っていない未知のデータにも、うまく対応できること|初見の問題も解ける
+アーリーストッピング|検証用データの誤差が悪化し始めたら、学習を早めに打ち切る対策|焼きすぎる前に火を止める
+正則化|モデルが複雑になりすぎないよう、大きな重みに罰則を加える対策|派手さに罰金
+ドロップアウト|学習中に一部のニューロンをランダムに無効化して、特定の経路への依存を防ぐ対策|毎回だれかが欠席する部活
+
+転移学習|ある課題で得た知識を、関連する別の課題に流用する学習方法|自転車に乗れるとバイクも早い
+CNN（畳み込みニューラルネットワーク）|フィルタで局所的な特徴を拾う層を持ち、画像認識を得意とするネットワーク|C＝Camera と覚えて画像
+RNN（再帰型ニューラルネットワーク）|過去の情報を次の計算へ引き継ぎ、文章や音声などの順番があるデータを扱うネットワーク|R＝Repeat。前を引き継ぐ
+LSTM|ゲートで情報の記憶と忘却を制御し、長い系列でも情報を保てるようにした再帰型の改良版|Long Short-Term Memory＝長持ちする短期記憶
+Attention（注意機構）|入力のどの部分に注目すべきかを重み付けする仕組み|文中に蛍光ペン
+
+勾配消失問題|逆伝播の途中で修正信号がほぼ0になり、入力側の層の学習が進まなくなる問題|伝言が小声になり届かない
+勾配爆発問題|逆伝播の途中で修正量が極端に大きくなり、学習が不安定になる問題|伝言が絶叫になり大混乱
+
+VAE（変分オートエンコーダ）|データを確率分布として圧縮し、そこからサンプリングして新しいデータを作る生成モデル|圧縮して、ゆらして、復元
+GAN（敵対的生成ネットワーク）|本物そっくりに作る側と見破る側を競わせて、生成の質を高めるモデル|偽札犯 vs 鑑定士
+エンコーダ|入力データの特徴を抽出し、コンパクトな内部表現に変換する部分|エン＝中へ。圧縮係
+デコーダ|内部表現をもとに、データの復元や生成を行う部分|デ＝外へ。復元係
+潜在ベクトル|データの本質的な特徴を圧縮して表した数値の並び|作品の「設計メモ」
+
+識別系AI|入力を分類したり予測したりして、答えを見分けるAI|見分ける
+生成系AI|学習したデータの特徴をもとに、文章や画像などを新しく作り出すAI|作り出す
+
+# 1|AIの歴史
+ダートマス会議|1956年に開かれ、「人工知能」という言葉が初めて使われたとされる研究集会|AIの誕生日は1956年
+第一次AIブーム|「探索」と「推論」でパズルや迷路を解いたが、現実の複雑な問題には対応できなかった時代|1＝迷路とパズル
+第二次AIブーム|専門家の知識を大量に入力するシステムが広がったが、知識の整備と維持が壁になった時代|2＝知識
+第三次AIブーム|ビッグデータと計算能力の向上を背景に、機械学習・深層学習が発展した時代|3＝データで学習
+
+エキスパートシステム|専門家の知識をルールとして蓄え、専門家のように判断させるシステム|エキスパート＝専門家のコピー
+知識ベース|専門家の知識を、推論に使える形で蓄えたデータの集まり|専門家の頭の「中身」だけ
+AIの冬|期待に技術が追いつかず、研究への関心や資金が落ち込んだ停滞期|ブームの後は冬が来る
+ビッグデータ|量が膨大で種類も多様な、従来の手法では扱いにくいデータの集まり|第三次ブームの燃料
+シンギュラリティ（技術的特異点）|AIが人類の知能を超え、社会が予測できないほど変化するとされる転換点|後戻りできない一点
+
+# 2|Transformer以降の技術革新
+Transformer|2017年に発表された、注意機構を中心に据えて並列処理を可能にしたモデル構造|論文名は「必要なのは注意だけ」。RNNは不要に
+Self-Attention（自己注意機構）|1つの文の中で、単語同士がどれだけ関係するかを計算する仕組み|文が自分自身を見つめ直す
+並列処理|系列を順番に待たず同時に計算すること。学習の高速化と大規模化につながった|一列待ちから一斉スタートへ
+長距離依存|文中で離れた位置にある単語同士の関係のこと|「彼は」と最後の「言った」の糸
+
+Query|自己注意機構で、「何を探しているか」を表すベクトル|検索ワード
+Key|自己注意機構で、照合の対象となる「見出し」にあたるベクトル|本の背表紙
+Value|自己注意機構で、実際に取り出される「中身」にあたるベクトル|本の本文
+
+拡散モデル（Diffusion Model）|ノイズを加えて壊す過程の逆を学び、ノイズから画像などを作り出す生成モデル|砂嵐から絵を掘り出す
+拡散過程|元のデータに少しずつノイズを加え、最終的に完全なノイズにする過程|壊す方向
+逆拡散過程|ノイズを少しずつ取り除き、データを復元・生成する過程|戻す方向＝生成の本番
+潜在拡散モデル（Latent Diffusion Model）|圧縮された空間でノイズの付加と除去を行い、計算量を抑えた画像生成の手法|小さな下書きの上で描く
+
+基盤モデル（Foundation Model）|大量かつ多様なデータで事前学習され、さまざまな用途に転用できる汎用的なモデル|何でも建てられる土台
+マルチモーダルモデル|テキスト・画像・音声など、複数の種類の情報をまとめて扱えるモデル|マルチ＝複数の五感
+モダリティ|テキスト、画像、音声といった情報の種類・形式のこと|情報の「感覚の種類」
+自然言語処理|人間が日常で使う言葉を、コンピュータに処理・理解させる技術分野|略してNLP
+
+# 2|生成AIの学習プロセス
+事前学習|大量のデータで、言語の構造や知識など汎用的な能力を最初に身につける段階|義務教育
+ファインチューニング|学習済みのモデルを特定の目的に合わせて追加学習させ、調整すること|就職後の専門研修
+指示チューニング（Instruction Tuning）|「指示と望ましい応答」の組で追加学習し、指示に従えるようにする手法|「言われた通りにやる」練習
+RLHF|人間の評価を報酬に反映させ、好ましい応答をするように調整する手法|HF＝Human Feedback。人の採点で育つ
+ドメイン適応|医療や法律など、特定の分野のデータに合わせてモデルを適応させること|ドメイン＝専門分野の方言を習う
+
+次トークン予測|直前までの並びから、次に来る語の断片を確率的に当てる、言語モデルの学習の基本|超高性能な「変換候補」
+パラメータ|学習によって調整される、モデル内部の数値。その数がモデル規模の目安になる|脳の配線の数
+報酬モデル|人間の好みを学び、応答の良さに点数を付ける役割を持つモデル|審査員の代理
+スケーリング則（Scaling Laws）|モデル規模・データ量・計算量を増やすほど、性能が一定の法則で向上するという経験則|大きくすれば、なめらかに賢く
+創発的能力|規模がある水準を超えると、小さなモデルでは見られなかった能力が急に現れる現象|ある日とつぜん「できた」
+バイアス|学習データの偏りなどが原因で、出力に生じる偏り|偏った教科書で育つと偏る
+
+# 2|生成AIの生成（推論）プロセス
+トークン化|文章を、モデルが処理する最小単位に分割すること|文章をレゴのブロックに
+サブワード|未知の語にも対応できるよう、単語をさらに細かく分けた単位|「サブ」＝単語の下の単位
+埋め込み（Embedding）|語や文の意味を数値の並びに変換し、意味の近さを計算できるようにすること|意味に「座標」を与える
+確率分布|次の語の候補それぞれに、どれくらい起こりやすいかを割り当てたもの|候補ごとの当選確率の一覧
+
+Temperature|出力のランダムさを調整する設定。低いと安定し、高いと多様になる|熱いと暴れ、冷えると落ち着く
+Top-p|確率の高い順に足していき、合計が一定値に達するまでの候補だけから選ぶ設定|p＝probability（確率）で足切り
+コンテキストウィンドウ|モデルが一度に参照できるトークン量の上限|作業机の広さ
+ハルシネーション|事実でない内容を、もっともらしく生成してしまう現象|幻覚。自信満々のウソ
+
+# 2|LLMの基礎
+言語モデル（LM）|単語の並びの起こりやすさを確率で表し、次に来る語を予測するモデル|LLMから最初のL（Large）を取ったもの
+大規模言語モデル（LLM）|膨大なテキストと多数のパラメータで学習し、多様な言語タスクをこなすモデル|Large がつく
+プロンプト|生成AIに与える指示や質問などの入力|AIへの依頼文
+
+クラウド型LLM|提供事業者のサーバー上で動き、ネット経由で使う形態。導入は手軽だがデータを外部へ送る|借りる
+オンプレミスLLM|自社の設備内で動かす形態。機密を外に出しにくい反面、構築と運用の負担が大きい|自前で持つ
+オープンウェイト|学習済みの重みが公開されているが、学習データやコードまで公開とは限らない提供形態|公開は「重み」だけのことも
+オープンソースLLM|ライセンスのもとで、利用・改変・再配布などが認められたモデル。商用条件の確認が必要|「公開＝何でも自由」ではない
+データ主権|データがどの国・組織の法律や管理のもとに置かれるかを、自ら決め管理できるという考え方|データの「国籍」を自分で握る
+
+# 2|主要な生成AIモデル
+ChatGPT|OpenAIが2022年11月に公開し、生成AIの普及のきっかけになった対話型サービス|2022年11月、OpenAI
+Gemini|Googleが開発するマルチモーダルな生成AI|GoogleのG
+Claude|Anthropicが開発する生成AI|Anthropic と Claude をセットで
+Copilot|Microsoftが提供し、Office製品などと連携するAIアシスタント|Microsoftの副操縦士
+推論モデル（Reasoning Model）|答えを出す前に段階的に考える処理を行い、数学や計画などの複雑な問題を得意とするモデル|即答せず、考えてから話す
+
+# 3|AIエージェントとは
+AIエージェント|大まかな目標を受け取り、自らタスクを分解し、ツールを使いながら実行するソフトウェア|答える人ではなく「動く人」
+対話型の生成AI|人の指示に対して、その都度回答を返す使い方が中心のAI|一問一答の相談相手
+ワークフロー型エージェント|あらかじめ決めた手順に沿って処理を進めるタイプ。予測しやすく安定する|レールの上を走る電車
+自律型エージェント|状況に応じて手順そのものを自分で決めて進めるタイプ。柔軟だが予測しにくい|道を自分で選ぶタクシー
+Human-in-the-Loop|重要な判断や実行の前後に、人間の確認・承認を組み込む設計|輪の中に人を残す
+
+# 3|RAG（検索拡張生成）
+RAG（検索拡張生成）|外部の文書を検索し、その内容をもとに回答を生成させる仕組み|持ち込み可の試験
+ベクトルデータベース|埋め込みを保存し、意味の近いデータを高速に探せるデータベース|意味の座標で並べた書庫
+チャンク分割|文書を検索しやすい大きさのかたまりに区切ること|大きな肉を一口サイズに
+メタデータ|作成日や部署など、データの内容を説明する付帯情報。検索の絞り込みに使う|商品に付いた値札
+データサイロ|部署やシステムごとにデータが孤立し、組織全体で活用できない状態|隣と通じない貯蔵庫
+
+意味的検索（セマンティック検索）|言葉の一致ではなく、意味の近さで文書を探す検索|「車」で「自動車」も出る
+ハイブリッド検索|キーワード検索と意味による検索を組み合わせる方法|文字＋意味のいいとこ取り
+リランキング|検索で得た候補を、質問との関連度で並べ直す処理|書類選考のあとの面接
+クエリの書き換え|検索精度を上げるため、利用者の質問を検索に適した形に直すこと|司書が質問を言い直す
+
+Advanced RAG|検索の前後に質問の改善や並べ替えなどを加え、基本形の精度を高めた発展形|検索の前と後を強化
+Agentic RAG|検索するか、何をどう検索し直すかをAI自身が判断しながら進める発展形|自分で調べ直す調査員
+Graph RAG|人・組織・概念などのつながりを表すデータ構造を使って検索する発展形|相関図から答える
+知識グラフ|物事を点、関係を線で表して知識を整理したデータ構造|知識の相関図
+
+# 3|AIエージェントの仕組み
+タスク分解と計画|大きな目標を小さなサブタスクに分け、実行の順序を決めること|料理の段取り
+Function Calling|モデルが、呼び出す関数の名前と引数を決まった形式で出力する仕組み|AIが書く「注文票」
+Tool Use|検索や計算、ファイル操作など、外部の道具をAIに使わせること全般|AIが道具を手に取る
+構造化出力|JSONなど、プログラムで扱いやすい決まった形式で結果を出させること|自由作文でなく記入用紙
+
+短期メモリ|現在の会話や作業の途中経過を、一時的に保持する記憶|机の上のメモ
+長期メモリ|会話をまたいで、利用者の好みや過去の結果などを保持する記憶|引き出しの中のノート
+システムプロンプト|役割や守るべきルールなど、開発者・提供者側があらかじめ与えておく指示|就業規則
+コンテキストエンジニアリング|モデルに渡す情報全体（指示・履歴・資料・ツール）を設計し、最適に保つこと|机に何を置くかの設計
+ガードレール|不適切な入力・出力や行動を防ぐために設ける制約や検査の仕組み|崖に落ちないための柵
+
+フィードバックループ|実行結果を観察し、計画を見直して次の行動に反映する繰り返し|考える→動く→見る→直す
+再計画|途中の結果を受けて、最初に立てた手順を組み直すこと|渋滞を見てルート変更
+
+# 3|MCP・Agent Skillsと外部連携
+MCP（Model Context Protocol）|AIと外部のツールやデータソースを、共通の方式でつなぐための標準規格|AI界のUSB-C
+MCPサーバー|共通規格に沿って、特定のツールやデータの機能をAIに提供するプログラム|差し込まれる側の機器
+A2A（Agent-to-Agent）|異なるエージェント同士が連携し、やり取りするための通信の取り決め|エージェント同士の名刺交換
+Agent Skills（エージェントスキル）|特定の作業の手順や知識をまとめ、必要なときに読み込ませる仕組み|必要な時だけ開く業務マニュアル
+
+マルチエージェント|役割の異なる複数のエージェントが、協力して作業を進める構成|チーム戦
+サブエージェント|親となるエージェントから、作業の一部を任されるエージェント|部下・担当者
+
+# 3|ツールと活用事例
+コーディングエージェント|コードの調査・作成・修正・テストまでを、自ら進めるAI|自走するプログラマー
+ディープリサーチ|多数の情報源を自動で調べ、出典付きのレポートにまとめる機能|徹夜してくれる調査員
+ハーネスエンジニアリング|エージェントが安定して働けるよう、ツール・権限・検証などの実行環境全体を設計すること|ハーネス＝馬具。力を活かす装具
+
+# 3|リスク・安全性・評価
+最小権限の原則|業務に必要な範囲だけの権限を与え、余分な権限は与えないという考え方|鍵は必要な部屋の分だけ
+サンドボックス|本番環境から隔離し、問題が起きても影響が外に及ばないようにした実行環境|外に砂が出ない砂場
+ホワイトリスト|許可したものだけを一覧にし、それ以外はすべて拒否する方式|招待客の名簿
+多層防御|1つの対策が破られても被害を防げるよう、複数の対策を重ねる考え方|堀・石垣・門・番人
+
+プロンプトインジェクション|悪意ある指示を入力や参照先の文書に紛れ込ませ、AIに意図しない動作をさせる攻撃|インジェクション＝命令の注射
+連鎖的なエラー|途中の小さな誤りが後の手順へ引き継がれ、被害が大きくなること|ボタンの掛け違い
+権限の過剰付与|エージェントに必要以上の操作や閲覧を許してしまうこと|新人に金庫の鍵まで渡す
+Eval|あらかじめ用意した課題や基準で、AIの性能や安全性を測ること|Evaluation＝AIの定期試験
+継続的なモニタリング|運用を始めたあとも、動作や出力を見守って異常を見つけること|退院後の定期検診
+
+# 4|基本マインドセットと代表的リスク
+一次情報|公式発表や原著論文、統計の原典など、直接の情報源|又聞きでなく本人の言葉
+批判的思考|情報をうのみにせず、根拠や前提を確かめながら考えること|「本当に？」の一呼吸
+
+ディープフェイク|AIで作られた、本物と見分けにくい偽の画像・映像・音声|Deep learning＋Fake
+なりすまし|他人や組織のふりをして、相手を信用させること|顔・声・名前を借りる
+フィッシング|本物に見せた偽のメールやサイトで、認証情報などを盗み取る手口|偽の餌で釣る
+ソーシャルエンジニアリング|技術ではなく、人の心理や不注意につけ込んで情報を得る手口|機械でなく「人」を破る
+マルウェア|ウイルスなど、害を与える目的で作られたソフトウェアの総称|mal（悪い）＋ware
+
+名誉毀損|公然と事実を示すなどして、人の社会的評価を下げること|「評判」を傷つける
+信用毀損|うその情報を広めるなどして、経済的な信用を損なうこと|「支払い能力・商売」を傷つける
+多要素認証|知識・所持・生体のうち、異なる種類の要素を2つ以上組み合わせる本人確認|パスワード＋スマホ
+
+# 4|シャドーAIと企業コンプライアンス
+シャドーAI|会社の承認や把握がないまま、従業員が業務で生成AIを使うこと|会社から見えない「影」のAI
+シャドーIT|会社の承認や把握がないまま使われる、端末やクラウドサービス全般|影のAIを含む大きな枠
+トレーサビリティ|誰が、いつ、何をしたかを後からたどれること|足あとをたどれる
+
+# 4|AI出力の評価と検証
+ファクトチェック|数値や固有名詞、出典などが事実かどうかを確かめること|「本当か」を見る
+妥当性レビュー|論理や前提、抜け漏れ、目的に合っているかを確かめること|「適切か」を見る
+検証レベル|用途や影響の大きさに応じて変える、確認の厳しさの度合い|社内メモは軽く、契約書は重く
+
+# 4|個人情報・秘密保持
+個人情報|生存する個人に関する情報で、特定の個人を識別できるもの。他の情報と容易に照合して識別できるものも含む|「生存する」「個人」「識別」
+個人識別符号|マイナンバーや旅券番号、指紋データなど、それ単体で個人を特定できる番号や符号|番号・符号だけで本人とわかる
+要配慮個人情報|病歴・信条・犯罪歴など、不当な差別を生まないよう特に配慮が必要な情報。取得には原則として本人同意が必要|知られると差別につながる
+個人データ|データベースなど、検索できるように整理されたものを構成する個人に関する情報|名簿に整理されたらこの呼び名
+
+匿名加工情報|特定の個人を識別できず、元に復元もできないように加工した情報|「匿名」＝もう戻せない
+仮名加工情報|他の情報と照合しない限り、特定の個人を識別できないように加工した情報|「仮名」＝照らせば戻る
+マスキング|氏名や番号などを、伏せ字や記号に置き換えて隠すこと|黒塗り
+第三者提供|本人と自社以外の相手に個人に関するデータを渡すこと。原則として本人の同意が必要|よそへ渡すなら本人に聞く
+委託|利用目的の範囲内で業務を外部に任せること。渡した側には監督する義務がある|任せても「監督」は残る
+
+営業秘密|秘密管理性・有用性・非公知性の3つを満たし、不正競争防止法で保護される情報|管理・役立つ・知られていない
+秘密管理性|その情報が、秘密として管理されていること|マル秘の印と鍵
+有用性|その情報が、事業活動に役立つものであること|商売の役に立つ
+非公知性|その情報が、公然とは知られていないこと|世間が知らない
+秘密保持契約（NDA）|知り得た秘密を外部に漏らさないことを、当事者間で約束する契約|秘密を守る約束は「契約」で
+不正競争防止法|営業秘密の不正な取得や使用などを規制し、公正な競争を守る法律|企業秘密の味方
+
+# 4|著作権・知的財産
+著作権|思想や感情を創作的に表現したものを保護する権利。登録しなくても創作した時点で発生する|作った瞬間に生まれる
+商標権|商品やサービスの名前・ロゴなどの目印を保護する権利|ブランドの「目印」
+意匠権|製品などのデザイン（形・模様・色彩）を保護する権利|見た目の「デザイン」
+特許権|技術的に高度な発明を保護する権利|「発明」
+肖像権|自分の顔や姿を、無断で撮影・公開されない人格的な利益|「顔と姿」。誰にでもある
+パブリシティ権|著名人の氏名や肖像が持つ、客を引きつける力を独占的に使う権利|有名人の「集客力」＝お金
+
+類似性|著作権侵害の要件のうち、既存の作品と表現が似ていること|「似ている」
+依拠性|著作権侵害の要件のうち、既存の作品をもとにして作ったこと|「元ネタにした」
+複製権|著作物をコピーする行為について、著作者が持つ権利|そのままコピー
+翻案権|著作物の本質を残しつつ、脚色や映画化などの作り替えをする行為についての権利|アレンジ・映画化
+著作者人格権|公表・氏名表示・同一性保持など、作者の人格を守る権利。他人に譲渡できない|心は譲れない
+
+引用|公表された作品を、出所を示し、自分の文章を主・相手を従とするなど、一定の条件のもとで許諾なく使うこと|「自分が主、他人が従」
+職務著作|会社の業務として従業員が作り、一定の条件を満たすと、会社が著作者になる仕組み|仕事で作れば会社のもの
+創作意図|AIを道具として使い、自分の思想や感情を表現しようとする意思|「こう表現したい」という気持ち
+創作的寄与|指示の工夫や加筆・修正など、人が表現に創作的に関わったこと|「手を動かした」実績
+権利制限規定|一定の場合に、権利者の許諾がなくても著作物を利用できると定めた決まり|権利にも例外ドアがある
+OSS（オープンソースソフトウェア）|ソースコードが公開され、ライセンスの条件に従って使えるソフトウェア|無料でも「条件」はある
+
+# 4|AI倫理とAI事業者ガイドライン
+ELSI|新しい技術の倫理的・法的・社会的な課題をまとめて指す言葉|Ethical・Legal・Social Issues
+AI事業者ガイドライン|総務省と経済産業省がまとめた、AIの開発者・提供者・利用者に向けた国内の指針|総務省＋経産省、3つの主体
+
+人間中心|AIの共通指針で、人間の尊厳や自律を尊重し、人の能力や創造性を広げるために使うという考え方|主役は人
+安全性|AIの共通指針で、人の生命・身体・財産に危害を及ぼさないようにすること|けがをさせない
+公平性|AIの共通指針で、特定の個人や集団への不当な差別や偏りをなくすよう努めること|えこひいきしない
+プライバシー保護|AIの共通指針で、個人に関する情報を適切に扱い、私生活の領域を守ること|私生活を守る
+セキュリティ確保|AIの共通指針で、不正な操作や攻撃からシステムを守ること|攻撃から守る
+透明性|AIの共通指針で、AIの利用や仕組みについて、必要な情報を関係者に示すこと|「見せる」
+アカウンタビリティ|AIの共通指針で、責任者を明確にし、関係者に対する説明の責任を果たすこと|「説明して責任を負う」
+教育・リテラシー|AIの共通指針で、関わる人がAIを正しく理解して使えるよう、学ぶ機会を設けること|学びの場
+公正競争確保|AIの共通指針で、新しいサービスが生まれるよう、健全な市場の競い合いを保つこと|市場のフェアプレー
+イノベーション|AIの共通指針で、連携や相互運用性を大切にし、新しい価値を生み出す活動を促すこと|新しい価値を生む
+
+偽情報|人をだます意図をもって、故意に作られ広められるうその情報|わざと＝偽
+誤情報|だます意図はないが、内容が間違っている情報|うっかり＝誤
+エコーチェンバー|似た意見の人だけで交流し、同じ考えが反響して強まる現象|「人」が集まる部屋のこだま
+フィルターバブル|表示の自動最適化によって、好みに合う情報ばかりに囲まれる現象|「仕組み」が作る泡
+デジタルタトゥー|一度ネットに公開された情報が、消せずに残り続けること|入れ墨のように消えない
+
+# 4|AIガバナンスと社内ガイドライン
+AIガバナンス|AIのリスクを管理しながら便益を最大にするための、組織の体制や仕組み|守りと攻めの舵取り
+アジャイル・ガバナンス|目標設定から評価・改善までを素早く繰り返し、変化に合わせて管理のしかたを見直し続ける考え方|作って終わりにしない
+インシデント対応|情報漏えいなどの事故が起きたときの、報告・調査・復旧・再発防止の取り組み|火事のときの消火訓練
+
+APIキー|プログラムからサービスを使うときに、利用者を識別する秘密の文字列|プログラム用の合い鍵
+レート制限|一定時間内に使える回数や量に、上限を設けること|1分に何回まで
+SLA|稼働率やサポートなど、サービスの品質水準について提供者と利用者が結ぶ合意|A＝Agreement。品質の約束
+ISMS（ISO/IEC 27001）|組織の情報セキュリティを管理する仕組みと、その国際規格|27001＝国際規格
+SOC 2|クラウドなどの提供事業者の内部統制を、独立した監査人が評価した報告書|監査人の「報告書」
+シングルサインオン（SSO）|一度の本人確認で、複数のサービスを利用できる仕組み|1回で全部入れる
+閉域網|インターネットから切り離された、限られた利用者だけが使えるネットワーク|専用道路
+ローカルLLM|手元の端末や自社サーバーで動かし、データを外に送らずに使える言語モデル|ネットなしでも動く
+
+# 4|AI法・国際ルール・AI安全保障
+AI法（AI推進法）|2025年に成立した、AIの研究開発と活用の推進を目的とする日本の法律。罰則は置かれていない|日本は「推進」が先
+AI戦略本部|日本のAI政策の司令塔として内閣に置かれ、総理大臣が本部長を務める組織|司令塔は総理
+AI基本計画|日本の法律にもとづき、政府がAI政策の基本的な方針や施策をまとめた計画|国のAI設計図
+適正性確保指針|日本の法律にもとづき、国際的な規範に沿ってAIを適正に開発・活用するために国が示す指針|「正しく使う」ためのお手本
+EU AI Act（EU AI規則）|AIをリスクの大きさで区分し、違反には制裁金もある、EUの包括的な規制|EUは「罰金つき」
+
+G7広島AIプロセス|2023年に日本が議長国として立ち上げた、高度なAIに関する国際的なルール作りの枠組み|2023年・広島サミット
+リスクベース・アプローチ|リスクの大きさに応じて、規制や対策の強さを変える考え方|危ないものほど厳しく
+ソフトロー|ガイドラインなど、法的な拘束力はないが守ることが期待される規範|やわらかい法＝指針
+ハードロー|法律のように、法的な拘束力を持つ規範|かたい法＝法律
+
+レジリエンス|障害や攻撃などを受けても、機能を保ち、しなやかに回復する力|折れずに戻る竹
+リスキリング|仕事の変化に対応するため、新しいスキルを学び直すこと|Re＋skill
+重要インフラ|電力・通信・金融・医療など、止まると社会に大きな影響が出る基盤|止まると国が困る
+
+# 5|プロンプトエンジニアリング
+プロンプトエンジニアリング|望ましい出力を得るために、AIへの指示を工夫・改善すること|頼み方の技術
+Zero-Shot（ゼロショット）プロンプティング|例を示さず、指示だけで答えさせる方法|見本ゼロ
+Few-Shotプロンプティング|いくつかの入出力の例を示してから答えさせる方法|見本を少し
+Chain-of-Thought（思考の連鎖）|途中の考え方を段階的に踏ませて、複雑な問題の精度を高める方法|途中式を書かせる
+In-Context Learning（文脈内学習）|モデルの重みを変えず、入力文の中の例や情報から課題のやり方をつかむ能力|その場で見て覚える
+役割設定|「あなたは編集者です」のように立場を与え、視点や口調を整える工夫|配役を決める
+
+# 5|業務別の活用
+校正|誤字脱字や表記のゆれなど、文章の誤りを正すこと|「間違い」を直す
+添削|よりよい文章にするために、表現や構成を直し助言すること|「もっと良く」直す
+要約|長い文章の要点を残して、短くまとめること|短くする
+文字起こし|会議などの音声を、テキストに変換すること|音→文字
+TTS（Text-to-Speech）|テキストを、音声に変換して読み上げる技術|文字→音
+
+ブレインストーミング|批判をせずに、アイデアを数多く出す発想法。AIは量を出す相手に向く|まず量、評価は後
+LP（ランディングページ）|広告などから最初に訪れ、申込みや購入へつなげる1枚のウェブページ|着地するページ
+モックアップ|完成形のイメージを確認するために作る見本|中身のない見本
+デプロイ|作ったアプリやページを、実際に使える環境へ配置して公開すること|本番へ配備
+
+リファクタリング|外から見た動作を変えずに、コードの内部構造を整理すること|動きは同じ、中身を片付け
+コードベース|あるソフトウェアを構成する、ソースコード全体|コードの全部
+コードレビュー|書かれたコードを別の目で点検し、不具合や改善点を見つけること|コードの読み合わせ
+検算|AIが出した計算や集計の結果を、別の方法で確かめること|電卓でもう一度
+
+# 5|業種別活用とAX
+DX（デジタルトランスフォーメーション）|デジタル技術によって、業務や事業のあり方を変革すること|D＝Digital
+AX（AIトランスフォーメーション）|AIを前提に、意思決定や業務の進め方を根本から見直すこと|A＝AI。「人がやるべき？」から問う
+`;
+
+// 応用問題。章|問題|正解|誤り|誤り|誤り|解説
+const CASE_TEXT = `
+1|AI・機械学習・ディープラーニングの包含関係として正しいものはどれか。|AIの中に機械学習があり、その中にディープラーニングがある|機械学習の中にAIがあり、その中にディープラーニングがある|ディープラーニングの中に機械学習があり、その中にAIがある|3つは互いに重ならない、独立した別々の技術分野である|大きい順にAI、機械学習、ディープラーニング。入れ子の箱で覚える。
+1|過去の気温と来客数のデータから、明日の来客数を予測したい。この課題に当てはまるのはどれか。|教師あり学習の回帰|教師あり学習の分類|教師なし学習のクラスタリング|教師なし学習の次元削減|過去の来客数という正解があり、答えが連続した数値なので回帰。
+1|訓練データでは正解率99%だが、新しいデータでは60%だった。最も疑うべき状態はどれか。|過学習|勾配消失|次元削減|転移学習|訓練データに合わせすぎ、汎化できていない典型例。
+1|過学習への対策として適切でないものはどれか。|訓練データを減らし、同じデータで長く学習する|学習を早めに打ち切るアーリーストッピングを使う|重みに罰則を加える正則化を使う|一部のニューロンを無効化するドロップアウトを使う|データを減らして長く学ばせると、かえって過学習が進みやすい。
+1|AIの各ブームと中心技術の組み合わせとして正しいものはどれか。|第一次：探索と推論／第二次：知識／第三次：機械学習|第一次：知識／第二次：探索と推論／第三次：機械学習|第一次：機械学習／第二次：知識／第三次：探索と推論|第一次：探索と推論／第二次：機械学習／第三次：知識|「迷路・知識・データ」の順。
+1|生成モデルの説明の組み合わせとして正しいものはどれか。|GANは2つのネットワークを競わせ、VAEは確率分布に圧縮する|VAEは2つのネットワークを競わせ、GANは確率分布に圧縮する|GANもVAEも、データを分類することだけを目的とする|GANもVAEも、正解ラベルがなければ学習できない|GAN＝敵対的、VAE＝変分オートエンコーダ（圧縮と復元）。
+2|TransformerがRNNと比べて学習を高速化できた主な理由はどれか。|系列を順番に待たず並列に計算できるから|単語の順序をまったく考慮しないから|学習データを必要としない構造だから|画像だけを扱うように設計されたから|語順は位置の情報で補いながら、注意機構で並列に計算する。
+2|LLMの開発の流れとして、一般的な順序はどれか。|事前学習 → 指示チューニング → RLHF|RLHF → 事前学習 → 指示チューニング|指示チューニング → RLHF → 事前学習|事前学習 → RLHF → トークン化|基礎を広く学び、指示に従う練習をし、人の評価で仕上げる。
+2|契約書の要約で、毎回できるだけ安定した出力がほしい。調整として適切なのはどれか。|Temperatureを低くする|Temperatureを高くする|Top-pを最大にする|コンテキストウィンドウを狭くする|温度が低いほど確率の高い語が選ばれ、出力が安定する。
+2|ハルシネーションの説明として最も適切なものはどれか。|言語モデルは確率的に語をつなぐため、誤りも自然な文で出る|学習データを増やせば、完全になくすことができる|誤りが含まれる文章は、文法も必ず乱れるため見分けられる|画像生成AIだけに起こる現象で、文章では起こらない|自然さと正しさは別。減らすことはできても、ゼロにはできない。
+2|長い会話を続けると、最初の指示が守られなくなった。考えられる原因はどれか。|コンテキストウィンドウの上限に近づき、古い内容が参照されにくくなった|モデルのパラメータが、会話によって減ってしまった|会話の途中で、事前学習が自動的にやり直された|トークン化が停止し、文字を読めなくなった|机の広さには限りがある。要点を伝え直すか、新しい会話で始める。
+2|オープンウェイトのモデルを商用で使う前に、最も優先して確認すべきことはどれか。|ライセンスで認められている利用範囲と条件|モデルの名前が英語かどうか|公開された日が平日かどうか|パラメータ数が偶数かどうか|公開されていても、商用利用や再配布に条件が付くことがある。
+3|従来の対話型生成AIと比べた、AIエージェントの特徴はどれか。|目標をもとに手順を考え、ツールを使って実行まで進める|人が1手順ずつ指示しなければ何も実行できない|学習データを一切使わず、ルールだけで動作する|誤りを起こさないため、人による確認が不要である|「答える」から「動く」へ。だからこそ権限と確認が重要になる。
+3|社内規程にもとづいて回答するAIを作りたい。モデルを再学習させずに最新の規程を反映しやすい方法はどれか。|RAG|RLHF|事前学習のやり直し|ドロップアウト|文書を差し替えれば回答に反映できる。ただし誤りが完全になくなるわけではない。
+3|RAGの基本的な流れとして正しいものはどれか。|質問 → 関連文書の検索 → 文書を添えて生成|質問 → 生成 → 事前学習 → 検索|文書の生成 → 質問 → 重みの更新|質問 → 重みの更新 → 関連文書の削除|検索して、添えて、生成する。モデルの重みは変わらない。
+3|AIエージェントがWebページを読んだところ、そこに隠された命令に従って社内情報を送信しようとした。この攻撃はどれか。|プロンプトインジェクション|ドロップアウト|エコーチェンバー|リランキング|参照先の文書に命令を仕込む「間接的」な手口。権限の制限と人の承認で被害を抑える。
+3|メール送信もできるAIエージェントを導入する。最も適切な運用はどれか。|必要な権限だけを与え、送信前に人が承認する|作業が速くなるよう、管理者権限をすべて与える|自律型なので、実行履歴は残さなくてよい|最初の1回だけ確認し、以後は監視しない|最小権限、Human-in-the-Loop、モニタリングの組み合わせ。
+3|MCPとA2Aの違いとして正しいものはどれか。|MCPはAIとツールやデータ、A2Aはエージェント同士をつなぐ|MCPはエージェント同士、A2AはAIとツールやデータをつなぐ|MCPは画像の圧縮方式、A2Aは音声の圧縮方式である|MCPは日本の法律、A2AはEUの法律である|A2A＝Agent-to-Agent。名前がそのまま答え。
+3|プロンプトエンジニアリングとコンテキストエンジニアリングの違いとして適切なのはどれか。|前者は指示文の工夫、後者は履歴や資料も含めた情報全体の設計|前者は情報全体の設計、後者は指示文の誤字の修正|前者はモデルの重みの更新、後者は半導体の設計|両者は同じ意味で、対象も範囲も違いはない|指示文だけでなく「机の上に何を置くか」まで広げたものが後者。
+4|顧客名簿を要約するため、個人で契約した生成AIに会社に無断で入力した。この行為の問題として最も適切なものはどれか。|シャドーAIにあたり、個人情報の漏えいなどのリスクがある|要約は複製ではないため、何も問題にならない|有料プランで契約していれば、会社の許可は不要である|すぐに削除すれば、入力したことにはならない|承認済みツールの範囲と、入力してよい情報を先に確認する。
+4|生成AIの出力を業務で使うとき、最終的な責任の考え方として適切なものはどれか。|利用する人間や組織が確認し、責任を負う|生成したAI自身が、すべての責任を負う|自然な文章なら、誰も責任を負わなくてよい|AIの提供事業者だけが、常に全責任を負う|AIは責任の主体になれない。確認して使うのは人間。
+4|著作権侵害が認められるための、基本的な2つの要件はどれか。|類似性と依拠性|有用性と非公知性|透明性と公平性|安全性と有用性|「似ている」＋「元にした」。有用性・非公知性は営業秘密の要件。
+4|営業秘密の3つの要件に含まれないものはどれか。|類似性|秘密管理性|有用性|非公知性|類似性は著作権侵害の要件。
+4|匿名加工情報と仮名加工情報の違いとして正しいものはどれか。|匿名加工情報は復元できず、仮名加工情報は照合すれば識別できる|匿名加工情報は照合すれば識別でき、仮名加工情報は復元できない|どちらも氏名を残したまま、住所だけを削除した情報である|どちらも法人の情報だけを対象にした加工である|「匿名＝戻せない」「仮名＝照らせば戻る」。
+4|有名俳優の顔に似せた画像を生成し、広告に使った。特に問題になる権利はどれか。|パブリシティ権|特許権|意匠権|複製権|著名人の集客力を無断で利用している。肖像権の問題にもなりうる。
+4|日本の考え方で、AI生成物が著作物と認められるために重要なものはどれか。|人の創作意図と創作的寄与|生成にかかった時間の長さ|有料のAIを使ったかどうか|出力されたファイルの大きさ|短い指示を出しただけでは認められにくい。人が表現にどう関わったかで判断する。
+4|日本のAI法とEU AI Actの比較として適切なものはどれか。|日本は推進が中心で罰則がなく、EUは制裁金を伴う規制である|日本は制裁金を伴う規制で、EUは推進が中心で罰則がない|どちらも罰則がなく、内容もまったく同じである|どちらも、生成AIの利用を全面的に禁止している|日本＝推進とソフトロー、EU＝リスク区分と制裁金。
+4|「偽情報」と「誤情報」の違いとして適切なものはどれか。|偽情報はだます意図があり、誤情報は意図がない|偽情報は意図がなく、誤情報はだます意図がある|偽情報は文章だけ、誤情報は画像だけを指す|偽情報は海外、誤情報は国内の情報を指す|わざとなら「偽」、うっかりなら「誤」。
+4|AI事業者ガイドラインが想定する3つの主体はどれか。|AI開発者・AI提供者・AI利用者|AI開発者・AI投資家・AI監査人|AI提供者・裁判所・消費者団体|AI利用者・国会・報道機関|作る・届ける・使う（業務で利用する事業者）の3者。
+5|分類の見本を3つ示してから、新しい文章を分類させた。この手法はどれか。|Few-Shotプロンプティング|Zero-Shotプロンプティング|ファインチューニング|リランキング|少数の見本を示している。重みは変えていないのでファインチューニングではない。
+5|複雑な文章題で「順を追って考えてください」と加えた。ねらいに最も近い手法はどれか。|Chain-of-Thought|役割設定|Top-p|文字起こし|途中の考え方を踏ませて、精度を高める。
+5|意図に近い出力を得るための指示として、最も適切なものはどれか。|目的・読み手・条件・出力形式を具体的に書く|「いい感じに」とだけ書いて任せる|できるだけ多くの話題を1つの指示に詰め込む|前提条件は書かず、不満だけを伝える|曖昧さを減らし、返ってきた結果を見て対話的に直していく。
+5|DXと比べたとき、AXに特徴的な問いはどれか。|そもそもこの業務は人が担うべきか|紙の書類をPDFにするにはどうするか|社内の電話番号をどう並べるか|パソコンの台数をいくつ増やすか|AXは、意思決定のどこにAIを組み込むかまで問い直す。
+5|AIで作った会議の議事録を共有する前に、最も大切な確認はどれか。|決定事項・数値・人名を録音や参加者と照合する|文章が長いほど正確なので、長さだけを確かめる|AIが作ったものなので、確認せずすぐに送る|書体と文字の色だけを確かめる|要約では抜けや取り違えが起こる。影響の大きい箇所から確かめる。
+5|生成AIで作った画像を広告に使う前に、確認すべきことはどれか。|利用規約の商用利用条件と、既存作品との類似|画像の生成が午前中に行われたかどうか|指示文が敬語で書かれていたかどうか|画像のファイル名が日本語かどうか|規約、著作権、商標権、肖像権をまとめて確かめる。
+`;
+</script>
+<script>
+{
+const $=s=>document.querySelector(s),app=$('#app');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dayOf=(y,m,d)=>Date.UTC(y,m-1,d)/864e5,today=()=>{const d=new Date();return dayOf(d.getFullYear(),d.getMonth()+1,d.getDate())};
+const parseDay=s=>{const a=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s||'');return a?dayOf(+a[1],+a[2],+a[3]):null},md=n=>{const d=new Date(n*864e5);return d.getUTCMonth()+1+'/'+d.getUTCDate()};
+const hash=s=>{let h=5381;for(const c of s)h=(h*33^c.codePointAt(0))>>>0;return 'k'+h.toString(36)};
+const shuf=a=>{a=[...a];for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const CH=['','AIの基礎と歴史','生成AI','AIエージェント','リスク・倫理','実践と活用事例'];
+
+// ---- 教材
+const cards=[],byId={};{let ch=0,sec='',g=0;for(const l of CARD_TEXT.split('\n')){if(!l.trim()){g++;continue}if(l[0]==='#'){const a=l.slice(2).split('|');ch=+a[0];sec=a[1];g++;continue}const [t,d,h]=l.split('|');const c={id:hash(t),ch,sec,g,t,d,h};cards.push(c);byId[c.id]=c}}
+const cases=CASE_TEXT.trim().split('\n').map(l=>{const a=l.split('|');return{ch:+a[0],q:a[1],o:a.slice(2,6),x:a[6]}});
+
+// ---- 記録  p:[段階,次回日,更新時刻,正,誤,初回日]
+const blank=()=>({e:0,p:{},m:{},g:{v:'2027-01-31',u:0},x:{},s:{}});
+const load=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))||f}catch{return f}},save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const tidy=o=>{const b=blank();for(const k in b)if(o&&o[k]!=null&&typeof o[k]===typeof b[k])b[k]=o[k];return b};
+let S=tidy(load('ap-s',null)),Z=load('ap-z',{}),V={dir:load('ap-dir',0),q:'',ch:0,f:'all',edit:null};
+const stable=o=>JSON.stringify(o,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(x=>[x,v[x]])):v);
+const newer=(a,b,t)=>{const r={...a};for(const k in b)if(!r[k]||t(b[k])>t(r[k]))r[k]=b[k];return r};
+const merge=(a,b)=>{if(a.e!==b.e)return a.e>b.e?a:b;return{e:a.e,p:newer(a.p,b.p,v=>v[2]),m:newer(a.m,b.m,v=>v.u),s:newer(a.s,b.s,v=>v[1]),x:{...a.x,...b.x},g:b.g.u>a.g.u?b.g:a.g}};
+let ref=null,remote=null,ready=false,busy=false,tm=0,sync='この端末に保存しています';
+const push=async()=>{if(!ref||!ready||busy||stable(S)===remote)return;busy=true;let ok=false,sent='';try{const c=await ref.get();if(c.exists)S=merge(S,tidy(JSON.parse(JSON.stringify(c.data()))));save('ap-s',S);sent=stable(S);await ref.set(JSON.parse(sent));remote=sent;ok=true;sync='同じアカウントの端末と同期済み'}catch{sync='同期できませんでした。この端末には保存済みです'}busy=false;showSync();if(ok?stable(S)!==sent:true){clearTimeout(tm);tm=setTimeout(push,ok?1500:20000)}};
+const commit=()=>{save('ap-s',S);clearTimeout(tm);tm=setTimeout(push,1200)},keep=()=>save('ap-z',Z);
+const showSync=()=>{const e=$('#sync');if(e)e.textContent=sync};
+(async()=>{try{const db=await window.claude?.use?.('db'),us=await window.claude?.use?.('user');if(!db||!us)return;const id=await us.id();if(!id)return;ref=db.doc('data/users/'+id+'/progress');
+ref.onSnapshot(sn=>{const was=stable(S);if(sn.exists){const r=tidy(JSON.parse(JSON.stringify(sn.data())));remote=stable(r);S=merge(S,r);save('ap-s',S)}if(!sn.metadata?.fromCache){ready=true;sync='同じアカウントの端末と同期済み';push()}showSync();if(stable(S)!==was&&view()==='home')render()},()=>{sync='同期できませんでした。この端末には保存済みです';showSync()})}catch{}})();
+
+const mine=()=>Object.entries(S.m).filter(([,v])=>!v.del).map(([id,v])=>({id,ch:v.ch,sec:'自作カード',t:v.t,d:v.d,h:v.h||'',own:1}));
+const all=()=>[...cards,...mine()],get=id=>byId[id]||mine().find(c=>c.id===id);
+const P=id=>S.p[id]||[0,0,0,0,0,0],seen=id=>P(id)[5]>0,star=id=>!!S.s[id]?.[0],weak=id=>star(id)||(P(id)[4]>0&&P(id)[0]<3);
+const STEP=[1,1,3,7,14,21];
+const goal=()=>parseDay(S.g.v)??dayOf(2027,1,31);
+const grade=(id,r)=>{const T=today(),o=P(id),n=[...o];n[2]=Date.now();n[5]=o[5]||T;if(r===0){n[0]=0;n[1]=T;n[4]++}else if(r===1){n[0]=Math.min(o[0],1);n[1]=T+1}else{n[0]=Math.min(5,o[0]+1);n[1]=T+STEP[n[0]];n[3]++;const g=goal();if(n[1]>g&&g>T)n[1]=g}S.p[id]=n};
+const quizMark=(id,ok)=>{if(!byId[id])return;const o=P(id),T=today();if(ok&&o[5]&&o[1]<=T)return grade(id,2);const n=[...o];n[2]=Date.now();n[ok?3:4]++;if(!ok&&o[5]){n[0]=0;n[1]=T}S.p[id]=n};
+const plan=()=>{const T=today(),A=all(),fresh=A.filter(c=>!seen(c.id)),nt=A.filter(c=>P(c.id)[5]===T).length,left=goal()-T,learn=Math.max(1,left-9),quota=Math.max(5,Math.ceil((fresh.length+nt)/learn));
+const due=A.filter(c=>seen(c.id)&&P(c.id)[1]<=T);return{T,A,fresh,nt,left,learn,quota,due,add:Math.min(fresh.length,Math.max(0,quota-nt))}};
+const mastery=ch=>{const a=all().filter(c=>!ch||c.ch===ch);return a.length?Math.round(a.reduce((s,c)=>s+Math.min(3,P(c.id)[0]),0)/a.length/3*100):0};
+
+// ---- 画面
+const shape=(n,k)=>{const f=pts=>'<path d="M'+pts.map(([x,y])=>[100+(x-100)*k,100+(y-100)*k].join(' ')).join('L')+'Z" stroke-linejoin="round"/>';
+if(n===1)return`<circle cx="100" cy="100" r="${90*k}"/>`;if(n===2)return`<rect x="${100-86*k}" y="${100-86*k}" width="${172*k}" height="${172*k}" rx="${26*k}"/>`;
+if(n===3)return f([[100,6],[184,53],[184,147],[100,194],[16,147],[16,53]]);
+if(n===4)return`<path d="M100 ${100-92*k}L${100+84*k} ${100-66*k}V${100+20*k}Q${100+80*k} ${100+72*k} 100 ${100+94*k}Q${100-80*k} ${100+72*k} ${100-84*k} ${100+20*k}V${100-66*k}Z" stroke-linejoin="round"/>`;
+return f([[62,8],[138,8],[192,62],[192,138],[138,192],[62,192],[8,138],[8,62]])};
+const ROT=[0,-7,4,-3,6,-5];
+const stamp=n=>{const m=mastery(n),y=200-m*2;return`<svg viewBox="-12 -12 224 224" aria-hidden="true"><g transform="rotate(${ROT[n]} 100 100)"><clipPath id="cl${n}"><rect x="0" y="${y}" width="200" height="200"/></clipPath><g fill="currentColor" opacity=".24" clip-path="url(#cl${n})">${shape(n,1)}</g><g fill="none" stroke="currentColor"><g stroke-width="6">${shape(n,1)}</g><g stroke-width="2">${shape(n,.88)}</g></g><g fill="currentColor" text-anchor="middle" font-weight="900"><text x="100" y="56" font-size="19">第${n}章</text><text x="100" y="${108}" font-size="${n===1||n===5?20:n===3?18:22}">${CH[n]}</text><text x="100" y="152" font-size="32">${m}%</text></g></g></svg>`};
+const tab=['home','study','quiz','mock','words'],view=()=>{const h=location.hash.slice(1);return tab.includes(h)?h:'home'};
+const go=v=>{if(view()===v)render();else location.hash=v;scrollTo(0,0)};
+
+const home=()=>{const p=plan(),n=p.due.length+p.add,ph=p.left<0?3:p.left<=3?2:p.left<=9?1:0,g=goal(),known=p.A.filter(c=>P(c.id)[0]>=3).length;
+const phase=[['覚える',`〜${md(g-10)}`,`毎日 新しい語を${p.quota}語ずつ`],['固める',`${md(g-9)}〜${md(g-4)}`,'復習と苦手だけに集中'],['模試',`${md(g-3)}〜${md(g)}`,'60問・60分を毎日1回']];
+const hist=Object.entries(S.x).sort((a,b)=>b[0]-a[0]).slice(0,5);
+return`<header class="cover"><div class="w"><div><h1>AIパス暗記帳</h1><p>${n?`今日は新しい語が<b>${p.add}</b>、復習が<b>${p.due.length}</b>。`:'今日の分は終わりました。余力があれば問題へ。'}</p><button data-a="${n?'today':'go:quiz'}">${Z.study?'続きから覚える':n?'今日の分を始める':'問題を解く'}</button></div><div class="d">${p.left>=0?`目標日まで<b>${p.left}</b>日`:'目標日を<br>過ぎました'}</div></div></header>
+<main class="w st"><section class="st"><div class="row sp"><h2>5つの章のスタンプを濃くする</h2><span class="s">定着した語 ${known} / ${p.A.length}</span></div><div class="stamps">${[1,2,3,4,5].map(i=>`<button data-a="ch:${i}" style="--c:var(--c${i})" aria-label="第${i}章 ${CH[i]} 定着度${mastery(i)}% 用語を見る">${stamp(i)}</button>`).join('')}</div></section>
+<section><h2>目標日までの進め方</h2><div class="plan">${phase.map((x,i)=>`<div class="${i===ph?'on':''}" style="flex:${[4,2.2,2][i]}"><b>${x[0]}</b>${x[1]}<br>${x[2]}</div>`).join('')}</div></section>
+${hist.length?`<section><h2>模試の記録</h2>${hist.map(([t,v])=>`<div class="row" style="margin-top:8px"><span style="width:52px">${new Date(+t).getMonth()+1}/${new Date(+t).getDate()}</span><div class="bar" style="flex:1"><i style="width:${v[0]/v[1]*100}%"></i></div><b>${v[0]} / ${v[1]}</b></div>`).join('')}</section>`:''}
+<section class="st"><h2>設定</h2><div class="row"><label for="goal" style="flex:1 1 200px">覚え終える目標日<input type="date" id="goal" value="${esc(S.g.v)}"></label><p class="s" style="flex:2 1 260px">2027年2月試験の申込は1月31日 23:59まで、受験は2月1日〜28日。変更がないか<a href="https://guga.or.jp/">GUGA公式サイト</a>で確認してください。</p></div><p class="s" id="sync">${sync}</p>
+<details><summary>記録のバックアップと引っ越し</summary><div class="st" style="gap:12px"><p class="s">記録はこの端末の中だけに保存されます。ほかの端末へ移すときは、コピーした文字を移す先の欄に貼り付けて「読み込む」を押します。両方の記録は合わさります。</p><button data-a="bk">記録をコピー</button><label for="bkt">バックアップの文字<textarea id="bkt" rows="3"></textarea></label><button data-a="rs">読み込む</button><p id="bkm" role="status"></p></div></details>
+<div class="row">${V.reset?'<b>学習記録・自作カード・模試の記録をすべて消します。</b><button data-a="reset2">消す</button><button data-a="reset0">やめる</button>':'<button class="t" data-a="reset1">記録を最初からやり直す</button>'}</div>
+<p class="s">個人学習用の非公式アプリです。解説は公開シラバスの用語をもとにした独自の文で、公式テキストの本文ではありません。モデル名などの最新動向はテキストで確かめ、足りない語は「用語」から追加してください。</p></section></main>`};
+
+const start=(ids,name)=>{Z.study={q:ids,i:0,n:name,rev:0,u:[],ok:0};keep();go('study')};
+const pickStudy=()=>{const p=plan(),A=p.A,w=A.filter(c=>weak(c.id)).length;return`<main class="w st"><h2>覚える</h2><div class="pick"><button class="p" data-a="today" ${p.due.length+p.add?'':'disabled'}>今日の分<small style="color:inherit">新しい語 ${p.add}・復習 ${p.due.length}</small></button><button data-a="weak" ${w?'':'disabled'}>苦手と★だけ<small>${w}語</small></button><button data-a="more" ${p.fresh.length?'':'disabled'}>新しい語をもう10語<small>未学習 ${p.fresh.length}語</small></button></div><h3>章を選んで20語</h3><div class="pick">${[1,2,3,4,5].map(i=>`<button data-a="stch:${i}">第${i}章 ${CH[i]}<small>${A.filter(c=>c.ch===i).length}語・定着度 ${mastery(i)}%</small></button>`).join('')}</div>${dirSw()}</main>`};
+const dirSw=()=>`<div class="row"><span class="s">カードの表</span>${['用語','意味'].map((t,i)=>`<button class="chip" data-a="dir:${i}" aria-pressed="${V.dir===i}">${t}</button>`).join('')}</div>`;
+const study=()=>{const z=Z.study;if(!z)return pickStudy();
+if(z.i>=z.q.length)return`<main class="w st"><h2>${esc(z.n)}が終わりました</h2><p>「覚えた」は${z.ok}回。次の復習日は自動で決まっています。同じ語を四択で解くと、さらに思い出しやすくなります。</p><div class="row"><button class="p" data-a="qstudied">今の語を四択で確認</button><button data-a="endstudy">終わる</button></div></main>`;
+const c=get(z.q[z.i]);if(!c){z.i++;return study()}
+const o=P(c.id),nx=STEP[Math.min(5,o[0]+1)],front=V.dir?`<span class="mid">${esc(c.d)}</span>`:`<span class="big">${esc(c.t)}</span>`;
+return`<main class="w st" style="--c:var(--c${c.ch})"><div class="row sp"><span class="s">${esc(z.n)}　${z.i+1} / ${z.q.length}</span><div class="row"><button class="t" data-a="undo" ${z.u.length?'':'disabled'}>1つ戻す</button><button class="t" data-a="endstudy">やめる</button></div></div><div class="bar"><i style="width:${z.i/z.q.length*100}%"></i></div>
+${z.rev?`<div class="card"><span class="s">第${c.ch}章　${esc(c.sec)}</span><span class="big">${esc(c.t)}</span><span class="mid">${esc(c.d)}</span>${c.h?`<span class="hook">覚え方：${esc(c.h)}</span>`:''}<button class="t" data-a="star:${c.id}" aria-pressed="${star(c.id)}">${star(c.id)?'★ 印を外す':'☆ 印を付ける'}</button></div>
+<div class="rate"><button data-a="r:0">忘れた<small>すぐもう一度</small></button><button data-a="r:1">あいまい<small>明日</small></button><button class="p" data-a="r:2">覚えた<small>${nx===1?'明日':nx+'日後'}</small></button></div>`
+:`<button class="card" data-a="rev"><span class="s">第${c.ch}章　${esc(c.sec)}</span>${front}<span class="s">${V.dir?'用語':'意味'}を声に出してから、タップで答え</span></button><button class="p" data-a="rev" style="min-height:62px">答えを見る</button>`}${dirSw()}</main>`};
+
+// ---- 出題
+const mk=(c,mode)=>{const pool=cards.filter(x=>x.id!==c.id&&x.ch===c.ch),r=x=>x.g===c.g?0:x.sec===c.sec?1:2,ds=shuf(pool).sort((a,b)=>r(a)-r(b)).slice(0,3).map(x=>x.id);const o=shuf([c.id,...ds]);return{id:c.id,m:mode??(Math.random()<.65?0:1),o,a:o.indexOf(c.id)}};
+const mc=i=>{const o=shuf([0,1,2,3]);return{cs:i,o,a:o.indexOf(0)}};
+const Q=q=>q.cs!=null?{ch:cases[q.cs].ch,t:cases[q.cs].q,o:q.o.map(i=>cases[q.cs].o[i])}:{ch:byId[q.id].ch,t:q.m?`「${byId[q.id].t}」の説明として正しいものはどれか。`:`次の説明に当てはまる用語はどれか。\n${byId[q.id].d}`,o:q.o.map(i=>q.m?byId[i].d:byId[i].t)};
+const exam=n=>{const w=[10,13,13,15,9],out=[];w.forEach((k,i)=>{k=Math.round(k*n/60);const cs=shuf(cases.map((c,j)=>[c,j]).filter(x=>x[0].ch===i+1)).slice(0,Math.round(k*.35)).map(x=>mc(x[1]));out.push(...cs,...shuf(cards.filter(c=>c.ch===i+1)).slice(0,k-cs.length).map(c=>mk(c)))});return shuf(out)};
+const valid=q=>q&&(q.cs!=null?cases[q.cs]:byId[q.id]&&q.o.every(i=>byId[i]));
+for(const k of['quiz','mock'])if(Z[k]&&!Z[k].q.every(valid))delete Z[k];
+const startQuiz=(qs,n)=>{if(!qs.length)return;Z.quiz={q:qs,i:0,n,s:null,ok:0,bad:[]};keep();go('quiz')};
+const explain=(q,s)=>{if(q.cs!=null)return`<p>${esc(cases[q.cs].x)}</p>`;const line=c=>`<p><b>${esc(c.t)}</b>　${esc(c.d)}<br><span class="hook" style="--c:var(--c${c.ch})">覚え方：${esc(c.h)}</span></p>`;return line(byId[q.id])+(s!=null&&s!==q.a?`<p class="s">選んだ答えとの違い</p>${line(byId[q.o[s]])}`:'')};
+const optBtns=(x,q,s,done,act)=>`<div class="opts">${x.o.map((t,i)=>`<button data-a="${act}:${i}" ${done?'disabled':''} ${done?'':`aria-pressed="${s===i}"`} class="${done?(i===q.a?'ok':i===s?'ng':''):s===i?'sel':''}">${i+1}. ${esc(t)}${done&&i===q.a?'（正解）':done&&i===s?'（あなたの答え）':''}</button>`).join('')}</div>`;
+const qText=t=>{const a=t.split('\n');return a[1]?`<p class="s">${a[0]}</p><h2 style="font-size:20px;line-height:1.6">${esc(a[1])}</h2>`:`<h2 style="font-size:20px;line-height:1.6">${esc(t)}</h2>`};
+const quiz=()=>{const z=Z.quiz;if(!z){const w=cards.filter(c=>weak(c.id)).length,l=cards.filter(c=>seen(c.id)).length;return`<main class="w st"><h2>問題</h2><p>1問ごとに解説が出ます。間違えると、選んだ語との違いを並べて表示します。</p><div class="pick"><button class="p" data-a="qz:all">全範囲から10問<small style="color:inherit">用語と応用を混ぜて</small></button><button data-a="qz:seen" ${l?'':'disabled'}>覚えた語から10問<small>学習済み ${l}語</small></button><button data-a="qz:weak" ${w?'':'disabled'}>苦手と★から10問<small>${w}語</small></button><button data-a="qz:case">応用問題だけ10問<small>場面から考える ${cases.length}問</small></button></div><h3>章を選んで10問</h3><div class="pick">${[1,2,3,4,5].map(i=>`<button data-a="qz:${i}">第${i}章 ${CH[i]}</button>`).join('')}</div></main>`}
+if(z.i>=z.q.length)return`<main class="w st"><h2>${esc(z.n)}の結果</h2><p class="big2">${z.ok} / ${z.q.length}</p>${z.bad.length?`<div class="row"><button class="p" data-a="qbad">間違えた${z.bad.length}問をもう一度</button><button data-a="endquiz">終わる</button></div>`:'<p>全問正解です。</p><div class="row"><button class="p" data-a="endquiz">終わる</button></div>'}</main>`;
+const q=z.q[z.i],x=Q(q),d=z.s!=null;return`<main class="w st" style="--c:var(--c${x.ch})"><div class="row sp"><span class="s">${esc(z.n)}　${z.i+1} / ${z.q.length}</span><button class="t" data-a="endquiz">やめる</button></div><div class="bar"><i style="width:${z.i/z.q.length*100}%"></i></div>${qText(x.t)}${optBtns(x,q,z.s,d,'a')}${d?`<div class="why" role="status"><h3>${z.s===q.a?'正解':'不正解'}</h3>${explain(q,z.s)}</div><button class="p" data-a="next">${z.i+1<z.q.length?'次の問題':'結果を見る'}</button>`:''}</main>`};
+
+const mock=()=>{const z=Z.mock;if(!z)return`<main class="w st"><h2>模試</h2><p>本番と同じ60問・60分の四択です。途中の正誤は出ません。残り時間は画面を閉じても進みます。</p><div class="pick"><button class="p" data-a="mk:60">本番形式<small style="color:inherit">60問・60分</small></button><button data-a="mk:20">ミニ模試<small>20問・20分</small></button></div><p class="s">章ごとの出題数は、このアプリが用語の数をもとに決めた目安です。合格基準は公開情報で確認できなかったため、自主目標として8割（48問）をおすすめします。</p></main>`;
+if(z.done){const r=[1,2,3,4,5].map(c=>{const a=z.q.map((q,i)=>[q,i]).filter(([q])=>Q(q).ch===c);return[c,a.filter(([q,i])=>z.an[i]===q.a).length,a.length]}),ok=r.reduce((s,x)=>s+x[1],0),bad=z.q.map((q,i)=>[q,i]).filter(([q,i])=>z.an[i]!==q.a);
+return`<main class="w st"><h2>模試の結果</h2><p class="big2">${ok} / ${z.q.length}</p><p>${ok/z.q.length>=.8?'自主目標の8割に届いています。':`自主目標の8割まで、あと${Math.ceil(z.q.length*.8)-ok}問です。`}</p><div class="st" style="gap:10px">${r.map(([c,a,b])=>`<div style="--c:var(--c${c})"><div class="row sp"><b>第${c}章 ${CH[c]}</b><span>${a} / ${b}</span></div><div class="bar"><i style="width:${b?a/b*100:0}%"></i></div></div>`).join('')}</div><div class="row">${bad.length?'<button class="p" data-a="mbad">間違えた問題を解き直す</button>':''}<button data-a="endmock">模試を閉じる</button></div>${bad.length?`<h2>間違えた問題</h2>${bad.map(([q,i])=>{const x=Q(q);return`<details><summary>${i+1}. ${esc(x.t.split('\n').pop())}</summary><div class="why"><p>正解：<b>${esc(x.o[q.a])}</b></p><p>あなたの答え：${z.an[i]==null?'未回答':esc(x.o[z.an[i]])}</p>${explain(q,z.an[i])}</div></details>`}).join('')}`:''}</main>`}
+const q=z.q[z.i],x=Q(q),un=z.q.length-z.an.filter(a=>a!=null).length;return`<main class="w st"><div class="row sp"><b>問 ${z.i+1} / ${z.q.length}</b><b id="clock" role="timer"></b></div>${qText(x.t)}${optBtns(x,q,z.an[z.i],false,'m')}<div class="row sp"><button data-a="mi:${z.i-1}" ${z.i?'':'disabled'}>前へ</button><button data-a="fl" aria-pressed="${!!z.fl[z.i]}">${z.fl[z.i]?'見直しを外す':'あとで見直す'}</button><button class="p" data-a="mi:${z.i+1}" ${z.i+1<z.q.length?'':'disabled'}>次へ</button></div><div class="nums">${z.q.map((_,i)=>`<button data-a="mi:${i}" class="${z.an[i]!=null?'an ':''}${z.fl[i]?'fl ':''}${i===z.i?'cu':''}" aria-label="問${i+1}${z.an[i]!=null?' 回答済み':''}${z.fl[i]?' 見直し':''}">${i+1}</button>`).join('')}</div><div class="row">${V.fin?`<b>${un?`未回答が${un}問あります。`:''}採点しますか？</b><button class="p" data-a="fin2">採点する</button><button data-a="fin0">戻る</button>`:'<button data-a="fin1">終了して採点</button>'}</div></main>`};
+const finish=()=>{const z=Z.mock;if(!z||z.done)return;z.done=1;V.fin=0;let ok=0;z.q.forEach((q,i)=>{const r=z.an[i]===q.a;ok+=r;if(q.id&&z.an[i]!=null)quizMark(q.id,r)});S.x[Date.now()]=[ok,z.q.length];keep();commit();render();scrollTo(0,0)};
+const tick=()=>{const z=Z.mock;if(!z||z.done)return;const s=Math.round((z.end-Date.now())/1e3);if(s<=0)return finish();const e=$('#clock');if(e)e.textContent=`残り ${s/60|0}:${String(s%60).padStart(2,'0')}`};
+setInterval(tick,1000);
+
+const FL=[['all','すべて'],['new','未学習'],['weak','苦手'],['star','★'],['own','自作']];
+const list=()=>{const k=V.q.trim().toLowerCase(),a=all().filter(c=>(!V.ch||c.ch===V.ch)&&(!k||(c.t+c.d+c.h).toLowerCase().includes(k))&&({all:1,new:!seen(c.id),weak:weak(c.id),star:star(c.id),own:c.own}[V.f]));
+return`<p class="s">${a.length}語</p>${a.map(c=>`<div class="li" style="--c:var(--c${c.ch})"><div><h3>${esc(c.t)}</h3><p>${esc(c.d)}</p>${c.h?`<p class="s">覚え方：${esc(c.h)}</p>`:''}</div><div>${`<button class="t" data-a="star:${c.id}" aria-pressed="${star(c.id)}" aria-label="${esc(c.t)}に印">${star(c.id)?'★':'☆'}</button>`}${c.own?`<br><button class="t" data-a="ed:${c.id}">編集</button><br><button class="t" data-a="del:${c.id}">削除</button>`:''}</div></div>`).join('')||'<p>当てはまる用語がありません。</p>'}`};
+const words=()=>{const d=load('ap-draft',{ch:1});return`<main class="w st"><h2>用語</h2><input type="search" id="wq" placeholder="用語や意味で検索" aria-label="用語を検索" value="${esc(V.q)}"><div class="row" id="flt">${flt()}</div>
+${V.un?`<div class="why"><div class="row sp"><span>カードを削除しました。</span><button data-a="undel">元に戻す</button></div></div>`:''}
+<details id="addbox" ${V.edit||d.t||d.d?'open':''}><summary>${V.edit?'自作カードを編集':'テキストを見て、自分のカードを追加'}</summary><form id="add" class="st" style="gap:12px"><label for="ft">用語<input id="ft" name="t" required maxlength="80" value="${esc(d.t)}"></label><label for="fd">意味（自分の言葉で書くと覚えやすくなります）<textarea id="fd" name="d" required maxlength="500" rows="3">${esc(d.d)}</textarea></label><label for="fh">覚え方（なくてもかまいません）<input id="fh" name="h" maxlength="120" value="${esc(d.h)}"></label><label for="fc">章<select id="fc" name="ch">${[1,2,3,4,5].map(i=>`<option value="${i}" ${+d.ch===i?'selected':''}>第${i}章 ${CH[i]}</option>`).join('')}</select></label><div class="row"><button class="p">${V.edit?'保存する':'追加する'}</button>${V.edit?'<button type="button" data-a="ed0">やめる</button>':''}</div><p class="s">自作カードは「覚える」に出ます。四択と模試には出ません。</p></form></details><div id="list">${list()}</div></main>`};
+const flt=()=>FL.map(([k,t])=>`<button class="chip" data-a="f:${k}" aria-pressed="${V.f===k}">${t}</button>`).join('')+[1,2,3,4,5].map(i=>`<button class="chip" data-a="wc:${i}" aria-pressed="${V.ch===i}">第${i}章</button>`).join('');
+const VW={home,study,quiz,mock,words};
+const render=()=>{const v=view();app.innerHTML=VW[v]();document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));tick()};
+
+const A={
+async bk(){const t=JSON.stringify(S);$('#bkt').value=t;try{await navigator.clipboard.writeText(t);$('#bkm').textContent='コピーしました。メモ帳などに貼り付けて保管してください。'}catch{$('#bkt').select();$('#bkm').textContent='上の文字をすべて選んでコピーしてください。'}},
+rs(){try{const o=JSON.parse($('#bkt').value);if(!o||typeof o.p!=='object'||!o.p||typeof o.g!=='object')throw 0;const b=tidy(o);b.e=S.e;S=merge(S,b);commit();render();const m=$('#bkm');m.closest('details').open=true;m.textContent='読み込みました。'}catch{$('#bkm').textContent='読み込めませんでした。コピーした文字がすべて貼り付けられているか確かめてください。'}},
+today(){if(Z.study&&Z.study.i<Z.study.q.length)return go('study');const p=plan();start([...shuf(p.due),...p.fresh.slice(0,p.add)].map(c=>c.id),'今日の分')},
+weak(){start(shuf(all().filter(c=>weak(c.id))).slice(0,20).map(c=>c.id),'苦手と★')},more(){start(plan().fresh.slice(0,10).map(c=>c.id),'追加の10語')},
+stch(i){start(shuf(all().filter(c=>c.ch===+i)).sort((a,b)=>P(a.id)[0]-P(b.id)[0]).slice(0,20).map(c=>c.id),'第'+i+'章')},
+rev(){Z.study.rev=1;keep();render()},dir(i){V.dir=+i;save('ap-dir',V.dir);render()},
+r(n){const z=Z.study,id=z.q[z.i];n=+n;z.u.push([id,S.p[id]||null,z.q.length,z.ok]);if(z.u.length>30)z.u.shift();grade(id,n);if(n===0)z.q.splice(Math.min(z.q.length,z.i+4),0,id);if(n===2)z.ok++;z.i++;z.rev=0;keep();commit();render()},
+undo(){const z=Z.study,u=z.u.pop();if(!u)return;z.i--;if(z.q.length>u[2])z.q.splice(Math.min(u[2],z.i+4),1);z.ok=u[3];const o=[...(u[1]||[0,0,0,0,0,0])];o[2]=Date.now();S.p[u[0]]=o;z.rev=1;keep();commit();render()},
+endstudy(){delete Z.study;keep();go('home')},qstudied(){const ids=[...new Set(Z.study.q)].filter(i=>byId[i]);delete Z.study;if(!ids.length){keep();return go('home')}startQuiz(shuf(ids).map(i=>mk(byId[i])),'確認問題')},
+star(id){S.s[id]=[star(id)?0:1,Date.now()];commit();if(view()==='words')$('#list').innerHTML=list();else render()},
+qz(k){const f={all:()=>1,seen:c=>seen(c.id),weak:c=>weak(c.id)}[k]||(c=>c.ch===+k),cs=shuf(cases.map((c,i)=>i).filter(i=>k==='all'||k==='case'||cases[i].ch===+k)),n=k==='case'?10:k==='all'||+k?3:0;startQuiz(shuf([...cs.slice(0,n).map(mc),...(k==='case'?[]:shuf(cards.filter(f)).slice(0,10-n).map(c=>mk(c)))]),k==='case'?'応用問題':+k?'第'+k+'章':{all:'全範囲',seen:'覚えた語',weak:'苦手と★'}[k])},
+a(i){const z=Z.quiz;if(z.s!=null)return;const q=z.q[z.i];z.s=+i;const ok=z.s===q.a;if(ok)z.ok++;else z.bad.push(q);if(q.id)quizMark(q.id,ok);keep();commit();render();$('[data-a=next]')?.focus({preventScroll:true})},
+next(){Z.quiz.i++;Z.quiz.s=null;keep();render();scrollTo(0,0)},qbad(){startQuiz(shuf(Z.quiz.bad.map(q=>q.cs!=null?mc(q.cs):mk(byId[q.id],q.m))),'解き直し')},endquiz(){delete Z.quiz;keep();render()},
+mk(n){n=+n;Z.mock={q:exam(n),i:0,an:Array(n).fill(null),fl:{},end:Date.now()+n*6e4};V.fin=0;keep();render();scrollTo(0,0)},
+m(i){Z.mock.an[Z.mock.i]=+i;keep();render()},mi(i){Z.mock.i=+i;V.fin=0;keep();render()},fl(){const z=Z.mock;z.fl[z.i]=z.fl[z.i]?0:1;keep();render()},
+fin1(){V.fin=1;render()},fin0(){V.fin=0;render()},fin2:finish,mbad(){const z=Z.mock;startQuiz(z.q.filter((q,i)=>z.an[i]!==q.a).map(q=>q.cs!=null?mc(q.cs):mk(byId[q.id],q.m)),'模試の解き直し')},endmock(){delete Z.mock;keep();render()},
+ch(i){V.ch=+i;V.f='all';V.q='';go('words')},wc(i){V.ch=V.ch===+i?0:+i;$('#flt').innerHTML=flt();$('#list').innerHTML=list()},f(k){V.f=k;$('#flt').innerHTML=flt();$('#list').innerHTML=list()},
+ed(id){const c=S.m[id];V.edit=id;save('ap-draft',{t:c.t,d:c.d,h:c.h,ch:c.ch});render();$('#addbox').scrollIntoView();$('#ft').focus()},ed0(){V.edit=null;save('ap-draft',null);render()},
+del(id){S.m[id]={...S.m[id],del:1,u:Date.now()};V.un=id;if(V.edit===id){V.edit=null;save('ap-draft',null)}commit();render()},undel(){S.m[V.un]={...S.m[V.un],del:0,u:Date.now()};V.un=null;commit();render()},
+reset1(){V.reset=1;render()},reset0(){V.reset=0;render()},reset2(){const g=S.g;S={...blank(),e:Date.now(),g};Z={};V.reset=0;keep();commit();render()},go};
+app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const [k,...v]=b.dataset.a.split(':');A[k](v.join(':'))});
+app.addEventListener('input',e=>{if(e.target.id==='wq'){V.q=e.target.value;$('#list').innerHTML=list()}const f=e.target.closest('#add');if(f)save('ap-draft',Object.fromEntries(new FormData(f)))});
+app.addEventListener('change',e=>{if(e.target.id==='goal'&&parseDay(e.target.value)){S.g={v:e.target.value,u:Date.now()};commit();render()}});
+app.addEventListener('submit',e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target)),t=d.t.trim(),m=d.d.trim();if(!t||!m)return;const id=V.edit||'m'+Date.now().toString(36);S.m[id]={t,d:m,h:d.h.trim(),ch:+d.ch,u:Date.now(),del:0};V.edit=null;V.f='own';V.ch=0;V.q='';save('ap-draft',{ch:+d.ch});commit();render()});
+addEventListener('keydown',e=>{if(e.target.closest('input,textarea,select')||e.metaKey||e.ctrlKey||e.altKey)return;const v=view(),n=+e.key;
+if(v==='study'&&Z.study&&Z.study.i<Z.study.q.length){if(!Z.study.rev&&e.key===' '){e.preventDefault();A.rev()}else if(Z.study.rev&&n>=1&&n<=3)A.r(n-1)}
+else if(v==='quiz'&&Z.quiz&&Z.quiz.i<Z.quiz.q.length&&n>=1&&n<=4)A.a(n-1);else if(v==='mock'&&Z.mock&&!Z.mock.done&&n>=1&&n<=4)A.m(n-1)});
+addEventListener('hashchange',()=>{V.fin=0;V.un=null;render()});
+render();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
